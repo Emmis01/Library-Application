@@ -3,7 +3,6 @@ package se.yrgo.libraryapp.validators;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EmptySource;
-import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -50,7 +49,7 @@ public class UsernameTest {
     void exactlyThreeChars_shouldReturnFalse() {
         assertThat(Username.validate("abc")).isFalse();
     }
-    
+
     @Test
     void exactlyFourChars_shouldReturnTrue() {
         assertThat(Username.validate("abcd")).isTrue();
