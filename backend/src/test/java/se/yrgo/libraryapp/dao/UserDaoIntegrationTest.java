@@ -5,22 +5,36 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.Optional;
 import javax.sql.DataSource;
 
-import org.h2.jdbcx.JdbcDataSource;
+import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.*;
-import com.radcortez.flyway.test.annotation.H2;
+import org.testcontainers.containers.MySQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+
+import com.zaxxer.hikari.HikariConfig;
+import com.zaxxer.hikari.HikariDataSource;
 
 import se.yrgo.libraryapp.entities.*;
 
 @Tag("integration")
-@H2
+@Testcontainers
 public class UserDaoIntegrationTest {
+    @Container
+    private static MySQLContainer<?> mysql = new MySQLContainer<>("mysql:8.0.29");
+
     private static DataSource ds;
 
     @BeforeAll
-    static void initDataSource() {
-        final JdbcDataSource ds = new JdbcDataSource();
-        ds.setURL("jdbc:h2:mem:test");
-        UserDaoIntegrationTest.ds = ds;
+    static void setup() {
+        HikariConfig hikariConfig = new HikariConfig();
+        hikariConfig.setJdbcUrl(mysql.getJdbcUrl());
+        hikariConfig.setUsername(mysql.getUsername());
+        hikariConfig.setPassword(mysql.getPassword());
+        hikariConfig.setDriverClassName(mysql.getDriverClassName());
+        UserDaoIntegrationTest.ds = new HikariDataSource(hikariConfig);
+
+        Flyway flyway = Flyway.configure().dataSource(ds).load();
+        flyway.migrate();
     }
 
     @Test
@@ -66,6 +80,6 @@ public class UserDaoIntegrationTest {
     @Test
     void isNameAvailable_newName_returnsTrue() {
         UserDao userDao = new UserDao(ds);
-            assertThat(userDao.isNameAvailable("newuser123")).isTrue();
+        assertThat(userDao.isNameAvailable("newuser123")).isTrue();
     }
 }
